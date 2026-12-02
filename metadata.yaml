@@ -4,7 +4,7 @@ desc: 【专业的戳一戳插件】被戳回复（反戳、LLM、QQ黄脸表情
 help: 略
 version: v3.7
 author: 菌菌自用
-repo: ""
+repo: "https://github.com/ff302dq-cyber/pokypro"
 support_platforms:
   - aiocqhttp
 astrbot_version: ">=4.13.0"
