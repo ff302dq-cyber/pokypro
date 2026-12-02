@@ -1,0 +1,238 @@
+{
+    "on_poke": {
+        "description": "被戳监听开关",
+        "hint": "打开后, 监听所有戳一戳事件。别人被戳时按跟戳规则决定要不要跟戳; 自己被戳时按权重随机触发一个回复动作: 反戳、llm回复、回复QQ黄脸表情。各动作详细配置如下",
+        "type": "bool",
+        "default": true
+    },
+    "poke_cd": {
+        "description": "被戳监听CD",
+        "type": "int",
+        "hint": "冷却机制: 每个用户戳bot的冷却时间, 单位为秒, 冷却时间内不检测该用户的戳一戳, 可有效防止挂逼连戳",
+        "slider": {
+            "min": 2,
+            "max": 30,
+            "step": 1
+        },
+        "default": 10
+    },
+    "follow": {
+        "description": "跟戳",
+        "type": "object",
+        "hint": "群里有人被戳时, 全群bot共用同一个骰子决定这一波跟不跟、跟几个, 再按同一个顺序排队, 名额满了其余bot就放弃。多bot同群也不会一个都不跟或一起狂戳",
+        "items": {
+            "prob": {
+                "description": "全群跟戳概率",
+                "type": "float",
+                "hint": "群里有人被戳后, 这一波有bot跟戳的概率。所有装了本插件的bot算出来是同一个结果, 不会随bot数量变多而膨胀",
+                "slider": {
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                "default": 0.3
+            },
+            "max_followers": {
+                "description": "每波最多跟戳人数",
+                "type": "int",
+                "hint": "每一波实际跟戳的bot数在 1 ~ 这个数 之间随机(全群bot算出来一样), 例如填3就是每次1到3个bot跟戳。名单为空(随机模式)时偶尔会多出一个",
+                "slider": {
+                    "min": 1,
+                    "max": 10,
+                    "step": 1
+                },
+                "default": 3
+            },
+            "delay_min": {
+                "description": "最短等待秒数",
+                "type": "float",
+                "hint": "决定跟戳后, 排第一位的bot至少等这么多秒再出手",
+                "slider": {
+                    "min": 0,
+                    "max": 10,
+                    "step": 0.5
+                },
+                "default": 1.0
+            },
+            "delay_max": {
+                "description": "随机模式最长等待秒数",
+                "type": "float",
+                "hint": "只在不跟戳名单为空时用: 各bot在 最短~最长等待秒数 之间随机等, 先到先得。区间越宽越不容易撞车",
+                "slider": {
+                    "min": 1,
+                    "max": 30,
+                    "step": 0.5
+                },
+                "default": 8.0
+            },
+            "queue_step": {
+                "description": "排队间隔秒数",
+                "type": "float",
+                "hint": "排队模式下(不跟戳名单里填了其他bot), 相邻两位之间隔多少秒。要比消息在群里传一圈的时间长, 建议 1.5~3 秒",
+                "slider": {
+                    "min": 0.5,
+                    "max": 5,
+                    "step": 0.1
+                },
+                "default": 2.0
+            },
+            "window": {
+                "description": "波次时长",
+                "type": "int",
+                "hint": "某人被戳后的这么多秒内, 同一目标再被戳(包括其他bot的跟戳)只算作'有人跟过了', 不会再掷新骰子, 用来掐断连锁跟戳。会自动延长到覆盖完整排队时间",
+                "slider": {
+                    "min": 5,
+                    "max": 120,
+                    "step": 1
+                },
+                "default": 20
+            },
+            "ignore_ids": {
+                "description": "不跟戳名单",
+                "type": "list",
+                "hint": "这些QQ号发起戳一戳时不跟戳。强烈建议把同群所有bot的QQ号都填进来(各个bot填同一份名单, 包括自己也没关系): 既能掐断bot之间互相跟戳, 也会开启排队模式, 让每波基本只有一个bot跟戳",
+                "default": []
+            }
+        }
+    },
+    "antipoke": {
+        "description": "反戳",
+        "type": "object",
+        "items": {
+            "weight": {
+                "description": "触发权重",
+                "hint": "触发概率 = 本权重 / 所有权重之和",
+                "type": "int",
+                "slider": {
+                    "min": 0,
+                    "max": 100,
+                    "step": 1
+                },
+                "default": 10
+            },
+            "max_times": {
+                "description": "最大反戳次数",
+                "hint": "触发反戳时, 从 1 到 最大反戳次数中随机选择一个数, 然后反戳次数为该数",
+                "type": "int",
+                "slider": {
+                    "min": 1,
+                    "max": 10,
+                    "step": 1
+                },
+                "default": 5
+            }
+        }
+    },
+    "llm": {
+        "description": "LLM 回复",
+        "type": "object",
+        "items": {
+            "weight": {
+                "description": "触发权重",
+                "hint": "触发概率 = 本权重 / 所有权重之和",
+                "type": "int",
+                "slider": {
+                    "min": 0,
+                    "max": 100,
+                    "step": 1
+                },
+                "default": 10
+            },
+            "template": {
+                "description": "llm提示模板",
+                "type": "text",
+                "hint": "触发llm回复时, llm的提示模板",
+                "default": "{username} 戳了你一下, 请你用一句话回复一下, 确保符合人设的同时夹带生气甚至愤怒的情绪, 考虑上下文, 确保通顺不突兀"
+            }
+        }
+    },
+    "face": {
+        "description": "回复QQ黄脸表情",
+        "type": "object",
+        "items": {
+            "weight": {
+                "description": "触发权重",
+                "hint": "触发概率 = 本权重 / 所有权重之和",
+                "type": "int",
+                "slider": {
+                    "min": 0,
+                    "max": 100,
+                    "step": 1
+                },
+                "default": 10
+            },
+            "pool": {
+                "description": "表情池",
+                "type": "list",
+                "hint": "触发qq表情回复时, 随机从池中选用一个表情ID",
+                "default": [
+                    1,
+                    11,
+                    14,
+                    15,
+                    23,
+                    25,
+                    26,
+                    27,
+                    31,
+                    46,
+                    97,
+                    98,
+                    18,
+                    265,
+                    266,
+                    267,
+                    271,
+                    287,
+                    312,
+                    352,
+                    427
+                ]
+            },
+            "max_copy_count": {
+                "description": "最大复制数",
+                "hint": "随机选好一个表情后, 从 1 到 最大复制数 中随机选择一个数 n, 然后复制 n 个表情来一起发送",
+                "type": "int",
+                "slider": {
+                    "min": 1,
+                    "max": 8,
+                    "step": 1
+                },
+                "default": 3
+            }
+        }
+    },
+    "poke_max_times": {
+        "description": "发戳最大次数",
+        "type": "int",
+        "hint": "次数限制机制：使用命令 “戳 @某人 次数” 或LLM主动戳时, 超出最大次数则限制为最大次数",
+        "slider": {
+            "min": 1,
+            "max": 10,
+            "step": 1
+        },
+        "default": 5
+    },
+    "poke_interval": {
+        "description": "发戳间隔",
+        "type": "float",
+        "hint": "防风控机制：发送戳一戳时, 每次戳的时间间隔, 单位为秒。实测设为 0 也没风险, 但适当的间隔会显得更拟人",
+        "slider": {
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+        },
+        "default": 0.5
+    },
+    "poke_keywords": {
+        "description": "发戳关键词",
+        "type": "list",
+        "hint": "关键词触发机制: 用户唤醒bot时, 若消息中包含有列表中的关键词, 则戳几下他",
+        "default": [
+            "笨蛋",
+            "人机",
+            "机器人",
+            "bot"
+        ]
+    }
+}

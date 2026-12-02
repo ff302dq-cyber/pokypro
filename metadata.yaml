@@ -1,0 +1,10 @@
+name: astrbot_plugin_pokepro
+display_name: 专业戳一戳
+desc: 【专业的戳一戳插件】被戳回复（反戳、LLM、QQ黄脸表情），戳@某人，多bot协调跟戳
+help: 略
+version: v3.7
+author: 菌菌自用
+repo: ""
+support_platforms:
+  - aiocqhttp
+astrbot_version: ">=4.13.0"
